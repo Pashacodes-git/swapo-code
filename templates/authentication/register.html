@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Create Account — SWAPO{% endblock %}
+{% block body %}
+<div class="auth-wrapper">
+  <div class="swapo-card auth-card">
+    <div class="text-center mb-4">
+      <div class="swapo-logo justify-content-center mb-1">
+        <span class="swapo-logo-mark">S</span>
+        <span>SWAPO</span>
+      </div>
+      <div class="swapo-tagline">Learn. Teach. Grow. Excel.</div>
+      <p class="text-muted small mt-2 mb-0">Create your Woxsen student account</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger rounded-3 small py-2">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="{{ form.email.id_for_label }}" class="form-label fw-medium small">Official Woxsen Email</label>
+        {{ form.email }}
+        <div class="form-text small">Only <code>@woxsen.edu.in</code> addresses are accepted.</div>
+        {% if form.email.errors %}
+          <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.password.id_for_label }}" class="form-label fw-medium small">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.confirm_password.id_for_label }}" class="form-label fw-medium small">Confirm Password</label>
+        {{ form.confirm_password }}
+        {% if form.confirm_password.errors %}
+          <div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-swapo w-100 py-2 mt-1">Create Account</button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top">
+      <span class="small text-muted">Already have an account?</span>
+      <a href="{% url 'accounts:login' %}" class="small fw-semibold text-decoration-none ms-1" style="color: var(--swapo-accent);">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

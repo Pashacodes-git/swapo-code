@@ -1,0 +1,50 @@
+{% extends "app_shell.html" %}
+{% block title %}Messages — SWAPO{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Messages</h1>
+  <p class="text-muted mb-0">Your one-to-one skill exchange conversations.</p>
+</div>
+
+{% if conv_items %}
+  <div class="swapo-card overflow-hidden">
+    <div class="list-group list-group-flush">
+      {% for item in conv_items %}
+        <a href="{% url 'messaging:conversation_detail' item.conversation.id %}" class="list-group-item list-group-item-action p-3 p-md-4 d-flex justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3 overflow-hidden">
+            <div class="avatar-circle">
+              {% if item.other_profile %}{{ item.other_profile.initials }}{% else %}SW{% endif %}
+            </div>
+            <div class="overflow-hidden">
+              <div class="fw-semibold text-dark">
+                {% if item.other_profile %}{{ item.other_profile.full_name }}{% else %}{{ item.other.email }}{% endif %}
+                {% if item.unread_count > 0 %}
+                  <span class="unread-badge ms-2">{{ item.unread_count }} new</span>
+                {% endif %}
+              </div>
+              <div class="small text-muted text-truncate" style="max-width: 520px;">
+                {% if item.last_message %}
+                  {% if item.last_message.sender_id == request.user.id %}You: {% endif %}{{ item.last_message.content }}
+                {% else %}
+                  No messages yet. Say hello!
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="text-end flex-shrink-0">
+            {% if item.last_message %}
+              <div class="small text-muted">{{ item.last_message.created_at|date:"M d, g:i A" }}</div>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="swapo-card p-5 text-center">
+    <h2 class="h5 fw-bold mb-2">No conversations yet</h2>
+    <p class="text-muted small mb-3">Find a Woxsen student on the Matches page and click "Start Chat" to begin exchanging skills.</p>
+    <a href="{% url 'matching:matches' %}" class="btn btn-swapo">Browse Matches</a>
+  </div>
+{% endif %}
+{% endblock %}

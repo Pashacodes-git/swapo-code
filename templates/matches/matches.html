@@ -1,0 +1,121 @@
+{% extends "app_shell.html" %}
+{% block title %}Matches — SWAPO{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Matches</h1>
+    <p class="text-muted mb-0">Discover Woxsen University peers with complementary skills.</p>
+  </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="swapo-card p-3 p-md-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="search_q" class="form-label small fw-medium mb-1">Search by student name</label>
+      <input type="text" name="q" id="search_q" value="{{ query }}" class="form-control form-control-sm" placeholder="e.g., Priya, Aarav...">
+    </div>
+    <div class="col-md-3">
+      <label for="filter_offer" class="form-label small fw-medium mb-1">Offers skill</label>
+      <input type="text" name="offer" id="filter_offer" list="offered-skills-list" value="{{ offer_filter }}" class="form-control form-control-sm" placeholder="e.g., Graphic Design">
+      <datalist id="offered-skills-list">
+        {% for s in all_offered_skills %}<option value="{{ s }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="col-md-3">
+      <label for="filter_learn" class="form-label small fw-medium mb-1">Wants to learn</label>
+      <input type="text" name="learn" id="filter_learn" list="wanted-skills-list" value="{{ learn_filter }}" class="form-control form-control-sm" placeholder="e.g., Python">
+      <datalist id="wanted-skills-list">
+        {% for s in all_wanted_skills %}<option value="{{ s }}">{% endfor %}
+      </datalist>
+    </div>
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-swapo btn-sm w-100">Filter</button>
+      {% if query or offer_filter or learn_filter or mode != 'all' %}
+        <a href="{% url 'matching:matches' %}" class="btn btn-swapo-outline btn-sm">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Quick Discovery Tabs -->
+  <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+    <a href="?mode=all&q={{ query|urlencode }}&offer={{ offer_filter|urlencode }}&learn={{ learn_filter|urlencode }}" class="btn btn-sm {% if mode == 'all' %}btn-swapo{% else %}btn-swapo-outline{% endif %}">
+      All Students
+    </a>
+    <a href="?mode=mutual&q={{ query|urlencode }}&offer={{ offer_filter|urlencode }}&learn={{ learn_filter|urlencode }}" class="btn btn-sm {% if mode == 'mutual' %}btn-swapo{% else %}btn-swapo-outline{% endif %}">
+      Mutual Matches
+    </a>
+    <a href="?mode=can_teach_me&q={{ query|urlencode }}&offer={{ offer_filter|urlencode }}&learn={{ learn_filter|urlencode }}" class="btn btn-sm {% if mode == 'can_teach_me' %}btn-swapo{% else %}btn-swapo-outline{% endif %}">
+      Can Teach What I Want
+    </a>
+    <a href="?mode=wants_my_skill&q={{ query|urlencode }}&offer={{ offer_filter|urlencode }}&learn={{ learn_filter|urlencode }}" class="btn btn-sm {% if mode == 'wants_my_skill' %}btn-swapo{% else %}btn-swapo-outline{% endif %}">
+      Wants What I Teach
+    </a>
+  </div>
+</div>
+
+<!-- Student Profile Cards -->
+{% if matches %}
+  <div class="row g-3">
+    {% for item in matches %}
+      <div class="col-md-6 col-xl-4">
+        <div class="swapo-card swapo-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar-circle">{{ item.profile.initials }}</div>
+                <div>
+                  <h2 class="h6 fw-bold mb-0">{{ item.profile.full_name }}</h2>
+                  <div class="small text-muted">{{ item.profile.degree }} • {{ item.profile.academic_year }}</div>
+                </div>
+              </div>
+              {% if item.match_label %}
+                <span class="{% if item.match_label == 'Mutual Match' %}match-badge-mutual{% else %}match-badge-relevant{% endif %}">
+                  {{ item.match_label }}
+                </span>
+              {% endif %}
+            </div>
+
+            {% if item.profile.bio %}
+              <p class="small text-secondary mb-3">{{ item.profile.bio|truncatechars:130 }}</p>
+            {% endif %}
+
+            <div class="mb-3">
+              <div class="small fw-semibold text-muted mb-1" style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;">Can Teach</div>
+              <div class="d-flex flex-wrap gap-1">
+                {% for skill in item.profile.teaching_skills.all %}
+                  <span class="skill-pill skill-pill-teach">{{ skill.name }}</span>
+                {% empty %}
+                  <span class="small text-muted">None listed</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="small fw-semibold text-muted mb-1" style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;">Wants to Learn</div>
+              <div class="d-flex flex-wrap gap-1">
+                {% for skill in item.profile.learning_interests.all %}
+                  <span class="skill-pill skill-pill-learn">{{ skill.name }}</span>
+                {% empty %}
+                  <span class="small text-muted">None listed</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <a href="{% url 'messaging:start_chat' item.profile.user_id %}" class="btn btn-swapo w-100 mt-2">
+            Start Chat
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="swapo-card p-5 text-center">
+    <h2 class="h5 fw-bold mb-2">No matching students found</h2>
+    <p class="text-muted small mb-3">Try clearing your filters or adding more skills to your profile so we can find better matches.</p>
+    <a href="{% url 'matching:matches' %}" class="btn btn-swapo-outline">Show All Students</a>
+  </div>
+{% endif %}
+{% endblock %}

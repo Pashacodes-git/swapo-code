@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SWAPO{% endblock %}
+{% block body %}
+<div class="auth-wrapper">
+  <div class="swapo-card auth-card">
+    <div class="text-center mb-4">
+      <div class="swapo-logo justify-content-center mb-1">
+        <span class="swapo-logo-mark">S</span>
+        <span>SWAPO</span>
+      </div>
+      <div class="swapo-tagline">Learn. Teach. Grow. Excel.</div>
+      <p class="text-muted small mt-2 mb-0">Woxsen University Peer Skill Exchange</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} rounded-3 small py-2">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger rounded-3 small py-2">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="{{ form.email.id_for_label }}" class="form-label fw-medium small">Official Woxsen Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <label for="{{ form.password.id_for_label }}" class="form-label fw-medium small mb-0">Password</label>
+          <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none" style="color: var(--swapo-accent);">Forgot password?</a>
+        </div>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-swapo w-100 py-2 mt-1">Sign In</button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top">
+      <span class="small text-muted">New to SWAPO?</span>
+      <a href="{% url 'accounts:register' %}" class="small fw-semibold text-decoration-none ms-1" style="color: var(--swapo-accent);">Create account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

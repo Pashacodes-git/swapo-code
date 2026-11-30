@@ -1,0 +1,210 @@
+{% extends "app_shell.html" %}
+{% block title %}Chat with {% if other_profile %}{{ other_profile.full_name }}{% else %}{{ other.email }}{% endif %} — SWAPO{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <!-- Chat Column -->
+  <div class="col-lg-8">
+    <div class="swapo-card overflow-hidden">
+      <!-- Chat Header -->
+      <div class="p-3 px-4 d-flex justify-content-between align-items-center bg-white">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar-circle">
+            {% if other_profile %}{{ other_profile.initials }}{% else %}SW{% endif %}
+          </div>
+          <div>
+            <h1 class="h6 fw-bold mb-0">
+              {% if other_profile %}{{ other_profile.full_name }}{% else %}{{ other.email }}{% endif %}
+            </h1>
+            {% if other_profile %}
+              <div class="small text-muted">{{ other_profile.degree }} • {{ other_profile.academic_year }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'messaging:inbox' %}" class="btn btn-sm btn-swapo-outline">All Chats</a>
+      </div>
+
+      <!-- Message History -->
+      <div id="chat-messages-box" class="chat-messages-box" data-conversation-id="{{ conversation.id }}" data-current-user-id="{{ request.user.id }}" data-poll-url="{% url 'messaging:poll_messages' conversation.id %}">
+        {% for msg in chat_messages %}
+          <div class="chat-bubble-row {% if msg.sender_id == request.user.id %}mine{% else %}theirs{% endif %}" data-msg-id="{{ msg.id }}">
+            <div class="chat-bubble">{{ msg.content|linebreaksbr }}</div>
+            <div class="chat-timestamp">{{ msg.created_at|date:"M d, g:i A" }}</div>
+          </div>
+        {% empty %}
+          <div id="chat-empty-state" class="text-center text-muted small my-auto">
+            Start the conversation! Arrange a time and place on campus to exchange skills.
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Message Input -->
+      <form id="chat-send-form" method="post" action="{% url 'messaging:send_message' conversation.id %}" class="p-3 bg-white">
+        {% csrf_token %}
+        <div class="input-group">
+          <input type="text" id="chat-message-input" name="content" class="form-control" placeholder="Write a message..." maxlength="2000" required autocomplete="off">
+          <button type="submit" class="btn btn-swapo px-4">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skill Session Tracking Column -->
+  <div class="col-lg-4 d-flex flex-column gap-4">
+    <div class="swapo-card p-4">
+      <h2 class="h6 fw-bold mb-1">Record Skill Session</h2>
+      <p class="small text-muted mb-3">
+        Completed a learning session together? Record it below. Both students must confirm before dashboard stats update.
+      </p>
+
+      <form method="post" action="{% url 'learning_sessions:record' conversation.id %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label for="{{ session_form.role.id_for_label }}" class="form-label small fw-medium mb-1">{{ session_form.role.label }}</label>
+          {{ session_form.role }}
+        </div>
+        <div class="mb-2">
+          <label for="{{ session_form.skill_name.id_for_label }}" class="form-label small fw-medium mb-1">{{ session_form.skill_name.label }}</label>
+          {{ session_form.skill_name }}
+        </div>
+        <div class="mb-3">
+          <label for="{{ session_form.session_date.id_for_label }}" class="form-label small fw-medium mb-1">{{ session_form.session_date.label }}</label>
+          {{ session_form.session_date }}
+        </div>
+        <button type="submit" class="btn btn-swapo btn-sm w-100">Record Completed Session</button>
+      </form>
+    </div>
+
+    <div class="swapo-card p-4">
+      <h2 class="h6 fw-bold mb-3">Recorded Sessions</h2>
+      {% if session_items %}
+        <div class="d-flex flex-column gap-3">
+          {% for item in session_items %}
+            <div class="p-3 rounded-3 border bg-light">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <strong class="small">{{ item.session.skill_name }}</strong>
+                {% if item.session.status == 'completed' %}
+                  <span class="match-badge-mutual">Completed</span>
+                {% else %}
+                  <span class="match-badge-relevant">Pending</span>
+                {% endif %}
+              </div>
+              <div class="small text-muted mb-1">
+                Teacher: {{ item.session.teacher.profile.full_name }}<br>
+                Learner: {{ item.session.learner.profile.full_name }}<br>
+                Date: {{ item.session.session_date|date:"M d, Y" }}
+              </div>
+              {% if item.session.status == 'pending' %}
+                {% if item.user_confirmed %}
+                  <div class="small text-success fw-medium mt-2">You confirmed. Waiting for peer confirmation.</div>
+                {% else %}
+                  <form method="post" action="{% url 'learning_sessions:confirm' item.session.id %}" class="mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-swapo w-100">Confirm Session Completed</button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No sessions recorded in this conversation yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  const box = document.getElementById("chat-messages-box");
+  const form = document.getElementById("chat-send-form");
+  const input = document.getElementById("chat-message-input");
+  if (!box || !form || !input) return;
+
+  const convId = box.dataset.conversationId;
+  const currentUserId = parseInt(box.dataset.currentUserId, 10);
+  const pollUrl = box.dataset.pollUrl;
+
+  function scrollToBottom() {
+    box.scrollTop = box.scrollHeight;
+  }
+  scrollToBottom();
+
+  function lastMsgId() {
+    const rows = box.querySelectorAll("[data-msg-id]");
+    if (!rows.length) return 0;
+    return parseInt(rows[rows.length - 1].dataset.msgId, 10) || 0;
+  }
+
+  function appendMessage(msg) {
+    if (box.querySelector('[data-msg-id="' + msg.id + '"]')) return;
+    const empty = document.getElementById("chat-empty-state");
+    if (empty) empty.remove();
+
+    const row = document.createElement("div");
+    row.className = "chat-bubble-row " + (msg.sender_id === currentUserId ? "mine" : "theirs");
+    row.dataset.msgId = msg.id;
+
+    const bubble = document.createElement("div");
+    bubble.className = "chat-bubble";
+    bubble.textContent = msg.content;
+
+    const ts = document.createElement("div");
+    ts.className = "chat-timestamp";
+    ts.textContent = msg.timestamp;
+
+    row.appendChild(bubble);
+    row.appendChild(ts);
+    box.appendChild(row);
+    scrollToBottom();
+  }
+
+  // Try Django Channels WebSocket first; fall back to HTTP polling if unavailable
+  const wsScheme = window.location.protocol === "https:" ? "wss://" : "ws://";
+  let socket = null;
+  let wsConnected = false;
+
+  try {
+    socket = new WebSocket(wsScheme + window.location.host + "/ws/chat/" + convId + "/");
+    socket.onopen = function () {
+      wsConnected = true;
+    };
+    socket.onmessage = function (e) {
+      const data = JSON.parse(e.data);
+      appendMessage(data);
+    };
+    socket.onclose = function () {
+      wsConnected = false;
+    };
+  } catch (err) {
+    wsConnected = false;
+  }
+
+  form.addEventListener("submit", function (e) {
+    const content = input.value.trim();
+    if (!content) return;
+    if (wsConnected && socket && socket.readyState === WebSocket.OPEN) {
+      e.preventDefault();
+      socket.send(JSON.stringify({ content: content }));
+      input.value = "";
+    }
+    // Otherwise normal HTTP POST form submission handles it reliably
+  });
+
+  setInterval(function () {
+    if (wsConnected) return;
+    fetch(pollUrl + "?after_id=" + lastMsgId(), {
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && Array.isArray(data.messages)) {
+          data.messages.forEach(appendMessage);
+        }
+      })
+      .catch(function () {});
+  }, 4000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "app_shell.html" %}
+{% block title %}My Profile — SWAPO{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">My Profile</h1>
+  <p class="text-muted mb-0">Manage your academic details, teaching skills, and learning interests.</p>
+</div>
+
+<div class="row g-4">
+  <!-- Personal Info Card -->
+  <div class="col-lg-6">
+    <div class="swapo-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="avatar-circle" style="width: 54px; height: 54px; font-size: 1.15rem;">{{ profile.initials }}</div>
+        <div>
+          <h2 class="h5 fw-bold mb-0">{{ profile.full_name }}</h2>
+          <div class="small text-muted">{{ request.user.email }}</div>
+        </div>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="save_profile" value="1">
+
+        <div class="mb-3">
+          <label class="form-label small fw-medium">Official Woxsen Email (Verified)</label>
+          <input type="email" class="form-control bg-light" value="{{ request.user.email }}" readonly disabled>
+          <div class="form-text small">Verified university emails cannot be changed directly.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.full_name.id_for_label }}" class="form-label small fw-medium">Full Name</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="{{ form.degree.id_for_label }}" class="form-label small fw-medium">Degree / Programme</label>
+            {{ form.degree }}
+          </div>
+          <div class="col-sm-6">
+            <label for="{{ form.academic_year.id_for_label }}" class="form-label small fw-medium">Academic Year</label>
+            {{ form.academic_year }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.bio.id_for_label }}" class="form-label small fw-medium">Personal Introduction</label>
+          {{ form.bio }}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.interests.id_for_label }}" class="form-label small fw-medium">Interests (comma-separated)</label>
+          {{ form.interests }}
+        </div>
+
+        <button type="submit" class="btn btn-swapo">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skills Management Column -->
+  <div class="col-lg-6 d-flex flex-column gap-4">
+    <!-- Teaching Skills -->
+    <div class="swapo-card p-4">
+      <h2 class="h6 fw-bold mb-1">Skills You Can Teach</h2>
+      <p class="small text-muted mb-3">Peers looking for these skills will discover your profile.</p>
+
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for skill in teaching_skills %}
+          <form method="post" action="{% url 'profiles:remove_teaching_skill' skill.id %}" class="d-inline">
+            {% csrf_token %}
+            <span class="skill-pill skill-pill-teach">
+              {{ skill.name }}
+              <button type="submit" class="btn-close btn-close-sm ms-1" style="font-size: 0.6rem;" aria-label="Remove {{ skill.name }}" title="Remove {{ skill.name }}"></button>
+            </span>
+          </form>
+        {% empty %}
+          <span class="small text-muted">No teaching skills added yet.</span>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{% url 'profiles:add_teaching_skill' %}" class="d-flex gap-2 mb-3">
+        {% csrf_token %}
+        {{ teach_form.skill_name }}
+        <button type="submit" class="btn btn-swapo-outline text-nowrap">Add Skill</button>
+      </form>
+
+      {% if available_teach_suggestions %}
+        <div class="small text-muted mb-2">Quick add:</div>
+        <div class="d-flex flex-wrap gap-1">
+          {% for sug in available_teach_suggestions|slice:":8" %}
+            <form method="post" action="{% url 'profiles:add_teaching_skill' %}" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="quick_skill" value="{{ sug }}">
+              <button type="submit" class="btn btn-sm btn-light border rounded-pill py-0 px-2 small">+ {{ sug }}</button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Learning Interests -->
+    <div class="swapo-card p-4">
+      <h2 class="h6 fw-bold mb-1">Skills You Want to Learn</h2>
+      <p class="small text-muted mb-3">We prioritize matches with peers who can teach these skills.</p>
+
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for skill in learning_interests %}
+          <form method="post" action="{% url 'profiles:remove_learning_interest' skill.id %}" class="d-inline">
+            {% csrf_token %}
+            <span class="skill-pill skill-pill-learn">
+              {{ skill.name }}
+              <button type="submit" class="btn-close btn-close-sm ms-1" style="font-size: 0.6rem;" aria-label="Remove {{ skill.name }}" title="Remove {{ skill.name }}"></button>
+            </span>
+          </form>
+        {% empty %}
+          <span class="small text-muted">No learning interests added yet.</span>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{% url 'profiles:add_learning_interest' %}" class="d-flex gap-2 mb-3">
+        {% csrf_token %}
+        {{ learn_form.skill_name }}
+        <button type="submit" class="btn btn-swapo-outline text-nowrap">Add Skill</button>
+      </form>
+
+      {% if available_learn_suggestions %}
+        <div class="small text-muted mb-2">Quick add:</div>
+        <div class="d-flex flex-wrap gap-1">
+          {% for sug in available_learn_suggestions|slice:":8" %}
+            <form method="post" action="{% url 'profiles:add_learning_interest' %}" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="quick_skill" value="{{ sug }}">
+              <button type="submit" class="btn btn-sm btn-light border rounded-pill py-0 px-2 small">+ {{ sug }}</button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

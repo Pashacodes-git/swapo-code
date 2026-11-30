@@ -1,0 +1,124 @@
+{% extends "app_shell.html" %}
+{% block title %}Dashboard — SWAPO{% endblock %}
+{% block content %}
+<!-- Welcome Section -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Welcome back, {{ profile.full_name }}!</h1>
+    <p class="text-muted mb-0">Ready to learn something new or share what you know?</p>
+  </div>
+  <a href="{% url 'matching:matches' %}" class="btn btn-swapo align-self-start align-self-md-center">
+    Explore Matches
+  </a>
+</div>
+
+<!-- Statistics Section -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="swapo-card p-3 p-md-4 h-100">
+      <div class="stat-label mb-2">Learning Sessions Attended</div>
+      <div class="stat-value">{{ learning_sessions_attended }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="swapo-card p-3 p-md-4 h-100">
+      <div class="stat-label mb-2">Teaching Sessions Completed</div>
+      <div class="stat-value">{{ teaching_sessions_completed }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="swapo-card p-3 p-md-4 h-100">
+      <div class="stat-label mb-2">Skills Currently Offering</div>
+      <div class="stat-value">{{ skills_offering_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="swapo-card p-3 p-md-4 h-100">
+      <div class="stat-label mb-2">Skills Currently Learning</div>
+      <div class="stat-value">{{ skills_learning_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Most Shared Skills -->
+  <div class="col-lg-6">
+    <div class="swapo-card p-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Most Shared Skills</h2>
+      {% if most_shared_skills %}
+        <div class="d-flex flex-column gap-2">
+          {% for item in most_shared_skills %}
+            <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 bg-light border">
+              <span class="fw-medium small">{{ item.skill_name }}</span>
+              <span class="skill-pill skill-pill-teach">{{ item.total }} session{{ item.total|pluralize }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted">
+          <p class="small mb-2">No completed teaching sessions recorded yet.</p>
+          <a href="{% url 'matching:matches' %}" class="btn btn-sm btn-swapo-outline">Find a Peer to Teach</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Motivational Section -->
+  <div class="col-lg-6">
+    <div class="swapo-card p-4 h-100 d-flex flex-column justify-content-between" style="background-color: var(--swapo-accent-soft); border-color: var(--swapo-accent-border);">
+      <div>
+        <div class="small fw-semibold text-uppercase mb-2" style="color: var(--swapo-accent); letter-spacing: 0.06em;">SWAPO Community</div>
+        <h2 class="h4 fw-bold mb-2">Learn. Teach. Grow. Excel.</h2>
+        <p class="text-secondary small mb-0" style="line-height: 1.6;">
+          "While we teach, we learn." Every skill you share strengthens the Woxsen University community—and opens the door to mastering something new yourself.
+        </p>
+      </div>
+      <div class="mt-3 pt-3 border-top border-secondary-subtle d-flex gap-2 flex-wrap">
+        <a href="{% url 'profiles:my_profile' %}" class="btn btn-sm btn-swapo-outline">Update My Skills</a>
+        <a href="{% url 'messaging:inbox' %}" class="btn btn-sm btn-swapo-outline">Open Messages</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recommended Matches Preview -->
+<div class="swapo-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Recommended Skill Matches</h2>
+    <a href="{% url 'matching:matches' %}" class="small fw-semibold text-decoration-none" style="color: var(--swapo-accent);">View all matches</a>
+  </div>
+  {% if top_matches %}
+    <div class="row g-3">
+      {% for m in top_matches %}
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 border bg-white h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-circle" style="width: 36px; height: 36px; font-size: 0.8rem;">{{ m.profile.initials }}</div>
+                  <div>
+                    <div class="fw-semibold small">{{ m.profile.full_name }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ m.profile.degree }} • {{ m.profile.academic_year }}</div>
+                  </div>
+                </div>
+              </div>
+              {% if m.match_label %}
+                <span class="{% if m.match_label == 'Mutual Match' %}match-badge-mutual{% else %}match-badge-relevant{% endif %} d-inline-block mb-2">{{ m.match_label }}</span>
+              {% endif %}
+              {% if m.they_teach_me %}
+                <div class="small text-muted mb-1">Can teach you: <strong>{{ m.they_teach_me|join:", " }}</strong></div>
+              {% endif %}
+              {% if m.i_teach_them %}
+                <div class="small text-muted">Wants to learn: <strong>{{ m.i_teach_them|join:", " }}</strong></div>
+              {% endif %}
+            </div>
+            <a href="{% url 'messaging:start_chat' m.profile.user_id %}" class="btn btn-sm btn-swapo w-100 mt-3">Start Chat</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="small text-muted mb-0">No complementary matches yet. Add more teaching and learning skills in <a href="{% url 'profiles:my_profile' %}">My Profile</a> or browse all students in <a href="{% url 'matching:matches' %}">Matches</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

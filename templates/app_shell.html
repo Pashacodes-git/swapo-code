@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-layout">
+  <!-- Desktop Sidebar -->
+  <aside class="app-sidebar" aria-label="Primary Navigation">
+    <a href="{% url 'matching:dashboard' %}" class="swapo-logo">
+      <span class="swapo-logo-mark">S</span>
+      <span>SWAPO</span>
+    </a>
+    <div class="swapo-tagline mt-1 ps-1">Learn. Teach. Grow. Excel.</div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{% url 'matching:dashboard' %}" class="sidebar-link {% if active_nav == 'home' %}active{% endif %}">
+          <span class="sidebar-link-inner">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            Home
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'matching:matches' %}" class="sidebar-link {% if active_nav == 'matches' %}active{% endif %}">
+          <span class="sidebar-link-inner">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Matches
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'messaging:inbox' %}" class="sidebar-link {% if active_nav == 'messages' %}active{% endif %}">
+          <span class="sidebar-link-inner">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Messages
+          </span>
+          {% if unread_messages_count > 0 %}
+            <span class="unread-badge">{{ unread_messages_count }}</span>
+          {% endif %}
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'profiles:my_profile' %}" class="sidebar-link {% if active_nav == 'profile' %}active{% endif %}">
+          <span class="sidebar-link-inner">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            My Profile
+          </span>
+        </a>
+      </li>
+      <li class="mt-3 pt-3 border-top">
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="sidebar-link text-danger">
+            <span class="sidebar-link-inner">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Logout
+            </span>
+          </button>
+        </form>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="app-main">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-topbar">
+      <a href="{% url 'matching:dashboard' %}" class="swapo-logo">
+        <span class="swapo-logo-mark">S</span>
+        <span>SWAPO</span>
+      </a>
+      <span class="swapo-tagline">Woxsen University</span>
+    </header>
+
+    <main class="app-content">
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show rounded-3 border-0 shadow-sm" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      Developed by Nasir SattarPasha Momin, 26WU0102161
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="{% url 'matching:dashboard' %}" class="mobile-nav-item {% if active_nav == 'home' %}active{% endif %}">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="{% url 'matching:matches' %}" class="mobile-nav-item {% if active_nav == 'matches' %}active{% endif %}">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span>Matches</span>
+    </a>
+    <a href="{% url 'messaging:inbox' %}" class="mobile-nav-item {% if active_nav == 'messages' %}active{% endif %}">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Messages{% if unread_messages_count > 0 %} ({{ unread_messages_count }}){% endif %}</span>
+    </a>
+    <a href="{% url 'profiles:my_profile' %}" class="mobile-nav-item {% if active_nav == 'profile' %}active{% endif %}">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>My Profile</span>
+    </a>
+    <form method="post" action="{% url 'accounts:logout' %}" class="flex-fill d-flex">
+      {% csrf_token %}
+      <button type="submit" class="mobile-nav-item text-danger w-100">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Logout</span>
+      </button>
+    </form>
+  </nav>
+</div>
+{% endblock %}

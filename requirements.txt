@@ -1,0 +1,10 @@
+Django>=6.1,<7.0
+channels>=4.3,<5.0
+daphne>=4.2,<5.0
+python-dotenv>=1.2,<2.0
+whitenoise>=6.12,<7.0
+dj-database-url>=3.1,<4.0
+# Uncomment for PostgreSQL in production:
+# psycopg[binary]>=3.2
+# Uncomment for Redis-backed Channels in production:
+# channels-redis>=4.2
